@@ -1,68 +1,53 @@
 <?php
-try
-{
-    $connection = new PDO('mysql:host=localhost;dbname=kdg','root','');
-}
-catch (Exception $exception)
-{
-    echo $exception->getMessage();
-    die;
-}
+session_start();
 
-/**
- * Query to get all todos
- */
-$selectStatement = $connection->prepare('SELECT * FROM todos');
-$selectStatement->setFetchMode(PDO::FETCH_ASSOC);
-$selectStatement->execute();
+require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/functions.php';
 
-$todos = $selectStatement->fetchAll();
-
-/**
- * Form to get user input and add it to an insert query
- */
-if($_SERVER['REQUEST_METHOD'] === 'POST')
-{
-    if(isset($_POST['title']) && !empty($_POST['title']))
-    {
-        $insertStatement = $connection->prepare('INSERT INTO todos (title) VALUES (:title)');
-        $insertStatement->bindParam('title',$_POST['title']);
-        $insertStatement->execute();
-    }
-
-    if(isset($_POST["id_to_delete"]))
-    {
-        $deleteStatement = $connection->prepare('DELETE FROM todos WHERE id = :id');
-        $deleteStatement->bindParam('id',$_POST['id_to_delete']);
-        $deleteStatement->execute();
-    }
-
-    header('Location: index.php');
-    die;
-}
+$todos = getTodos($pdo);
+$error = pull('error');
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <title>ToDo</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todo</title>
 </head>
 <body>
-    <h1>ToDo:</h1>
-    <?php foreach($todos as $todo): ?>
-    <li>
-        <?=$todo["title"] ?>
-        <form action="index.php" method="post">
-            <input type="hidden" name="id_to_delete" value="<?= $todo['id'] ?>">
-            <button>Delete</button>
-        </form>
-    </li>
+<h1>Todo</h1>
+
+<?php if ($error): ?>
+    <p><?= e($error) ?></p>
+<?php endif; ?>
+
+<form method="post" action="add.php">
+    <input name="title" required maxlength="255" aria-label="Nieuwe todo">
+    <button>Toevoegen</button>
+</form>
+
+<ul>
+    <?php foreach ($todos as $todo): ?>
+        <li>
+            <form method="post" action="toggle.php">
+                <input type="hidden" name="id" value="<?= $todo['id'] ?>">
+                <button><?= $todo['done'] ? 'Toch niet' : 'Klaar' ?></button>
+            </form>
+
+            <?php if ($todo['done']): ?>
+                <s><?= e($todo['title']) ?></s>
+            <?php else: ?>
+                <?= e($todo['title']) ?>
+            <?php endif; ?>
+
+            <a href="edit.php?id=<?= $todo['id'] ?>">Bewerk</a>
+
+            <form method="post" action="delete.php">
+                <input type="hidden" name="id" value="<?= $todo['id'] ?>">
+                <button>Verwijder</button>
+            </form>
+        </li>
     <?php endforeach; ?>
-
-    <form action="index.php" method="post">
-        <input type="text" name="title">
-        <button>Add!</button>
-    </form>
-
+</ul>
 </body>
 </html>
