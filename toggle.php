@@ -1,9 +1,13 @@
 <?php
-require __DIR__ . '/includes/db.php';
+require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/includes/functions.php';
+
+use App\Database;
+use App\TodoRepository;
 
 onlyPost();
 
-toggleTodo($pdo, (int) ($_POST['id'] ?? 0));
+$todos = new TodoRepository(Database::connect());
+$todos->toggle((int) ($_POST['id'] ?? 0));
 
 redirect('index.php');

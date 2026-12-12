@@ -1,10 +1,13 @@
 <?php
 session_start();
 
-require __DIR__ . '/includes/db.php';
+require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/includes/functions.php';
 
-$todos = getTodos($pdo);
+use App\Database;
+use App\TodoRepository;
+
+$todos = new TodoRepository(Database::connect());
 $error = pull('error');
 ?>
 <!doctype html>
@@ -27,23 +30,23 @@ $error = pull('error');
 </form>
 
 <ul>
-    <?php foreach ($todos as $todo): ?>
+    <?php foreach ($todos->all() as $todo): ?>
         <li>
             <form method="post" action="toggle.php">
-                <input type="hidden" name="id" value="<?= $todo['id'] ?>">
-                <button><?= $todo['done'] ? 'Toch niet' : 'Klaar' ?></button>
+                <input type="hidden" name="id" value="<?= $todo->id ?>">
+                <button><?= $todo->done ? 'Toch niet' : 'Klaar' ?></button>
             </form>
 
-            <?php if ($todo['done']): ?>
-                <s><?= e($todo['title']) ?></s>
+            <?php if ($todo->done): ?>
+                <s><?= e($todo->title) ?></s>
             <?php else: ?>
-                <?= e($todo['title']) ?>
+                <?= e($todo->title) ?>
             <?php endif; ?>
 
-            <a href="edit.php?id=<?= $todo['id'] ?>">Bewerk</a>
+            <a href="edit.php?id=<?= $todo->id ?>">Bewerk</a>
 
             <form method="post" action="delete.php">
-                <input type="hidden" name="id" value="<?= $todo['id'] ?>">
+                <input type="hidden" name="id" value="<?= $todo->id ?>">
                 <button>Verwijder</button>
             </form>
         </li>

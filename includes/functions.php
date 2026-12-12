@@ -1,44 +1,5 @@
 <?php
-// Alle SQL van de app staat in dit bestand: één functie per query.
-
-function getTodos(PDO $pdo): array
-{
-    return $pdo->query('SELECT * FROM todos ORDER BY done, id DESC')->fetchAll();
-}
-
-function findTodo(PDO $pdo, int $id): array|false
-{
-    $statement = $pdo->prepare('SELECT * FROM todos WHERE id = :id');
-    $statement->execute(['id' => $id]);
-
-    return $statement->fetch();
-}
-
-function addTodo(PDO $pdo, string $title): void
-{
-    $statement = $pdo->prepare('INSERT INTO todos (title) VALUES (:title)');
-    $statement->execute(['title' => $title]);
-}
-
-function updateTodo(PDO $pdo, int $id, string $title): void
-{
-    $statement = $pdo->prepare('UPDATE todos SET title = :title WHERE id = :id');
-    $statement->execute(['title' => $title, 'id' => $id]);
-}
-
-function toggleTodo(PDO $pdo, int $id): void
-{
-    $statement = $pdo->prepare('UPDATE todos SET done = NOT done WHERE id = :id');
-    $statement->execute(['id' => $id]);
-}
-
-function deleteTodo(PDO $pdo, int $id): void
-{
-    $statement = $pdo->prepare('DELETE FROM todos WHERE id = :id');
-    $statement->execute(['id' => $id]);
-}
-
-// Helpers
+// Helpers. De queries staan nu in src/TodoRepository.php.
 
 function e(string $value): string
 {
