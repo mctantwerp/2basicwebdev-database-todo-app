@@ -1,15 +1,16 @@
 # Database todo app
 
-De todo-app van Les 10 (CRUD) in Web Development Basics: PHP met een MySQL-database, in gewone functies. Volgende les zet je dezelfde app om naar OOP.
+Dit is de branch `oop`: dezelfde todo-app als op `main`, omgezet naar OOP in Les 11 (OOP in PHP). De app doet exact hetzelfde, alleen staat de code anders. Wat er veranderde, staat onder [OOP](#oop). De rest van deze README beschrijft de opdrachten van Les 10.
 
-Deze repo is de oplossing. Bouw de app eerst zelf, in je eigen repo, en kijk hier pas als je vastzit of klaar bent.
+Deze branch is de oplossing. Zet je eigen app eerst zelf om, op een branch `oop` in je eigen repo, en kijk hier pas als je vastzit of klaar bent.
 
 ## Klaarzetten
 
 1. Maak in je Herd-map een map `todo-app`, doe `git init` en zet hem op GitHub. Commit na elke stap.
 2. Start MySQL in DBngin en verbind met TablePlus.
 3. Maak een database `todo_app` en importeer [`todos.sql`](todos.sql). Daar zitten al een paar todo's in, met `"`, `&` en `<b>` in de titel. Zie je die tags vet in je browser, dan vergat je te escapen.
-4. Open `todo-app.test`.
+4. Draai `composer install` in de map. Dat maakt `vendor/` met de autoloader.
+5. Open `todo-app.test`.
 
 De connectie: `mysql:host=127.0.0.1;dbname=todo_app;charset=utf8mb4`, gebruiker `root`, geen wachtwoord.
 
@@ -52,12 +53,27 @@ Je app doet nog exact hetzelfde, maar de code staat beter.
 | Bestand | Wat het doet |
 | --- | --- |
 | `index.php` | Het overzicht en het formulier om toe te voegen |
-| `add.php` | `INSERT`, alleen via POST |
-| `edit.php` | Eén todo ophalen (404 als hij niet bestaat), het formulier, en de `UPDATE` |
-| `toggle.php` | Afvinken en terug, alleen via POST |
-| `delete.php` | `DELETE`, alleen via POST. Een GET krijgt een 405 |
-| `includes/db.php` | De connectie met PDO |
-| `includes/functions.php` | Alle queries, plus `e()`, `redirect()`, `onlyPost()` en `pull()` |
+| `add.php` | `$todos->add()`, alleen via POST |
+| `edit.php` | `$todos->find()` (404 als hij niet bestaat), het formulier, en `$todos->update()` |
+| `toggle.php` | `$todos->toggle()`, alleen via POST |
+| `delete.php` | `$todos->delete()`, alleen via POST. Een GET krijgt een 405 |
+| `src/Database.php` | De connectie met PDO, als `Database::connect()` |
+| `src/Todo.php` | Eén todo: `id` (readonly), `title` en `done` |
+| `src/TodoRepository.php` | Alle queries, één method per query |
+| `includes/functions.php` | Alleen nog de helpers: `e()`, `redirect()`, `onlyPost()` en `pull()` |
+| `composer.json` | De autoloader: `App\` wijst naar `src/` |
 | `todos.sql` | De tabel en een paar todo's om mee te starten |
 
 De foutmelding bij een lege todo op `index.php` gaat via de sessie, met `pull()` uit Les 8: `add.php` zet de fout in `$_SESSION`, doet een redirect, en `index.php` leest hem één keer.
+
+## OOP
+
+Wat er veranderde tegenover `main`:
+
+- `composer.json` met PSR-4: de namespace `App\` wijst naar `src/`. Elke pagina begint met `require __DIR__ . '/vendor/autoload.php';` en `use App\...`. `vendor/` staat in `.gitignore`, dus na een clone eerst `composer install`.
+- `includes/db.php` is weg. De connectie zit in `Database::connect()`, een static method, met dezelfde DSN en dezelfde try/catch.
+- `Todo` is één todo als object. Je schrijft `$todo->title` in plaats van `$todo['title']`, en je editor vult het aan.
+- De functies uit `functions.php` zijn methods van `TodoRepository` geworden, zonder `$pdo` als parameter. De repository krijgt zijn `PDO` één keer, in de constructor: `new TodoRepository(Database::connect())`. `getTodos()` heet nu `all()`, `findTodo()` heet `find()` en geeft een `Todo` of `null`, enzovoort.
+- Buiten `src/` staat geen SQL meer.
+
+Wat je ervan vindt (handiger of niet, en waarom), schrijf je in je eigen README. Dat hoort bij de opdracht.
